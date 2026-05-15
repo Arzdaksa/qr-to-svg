@@ -122,12 +122,3 @@ class App:
 
 app = App()
 
-"""
-name = 'fadi_halabi'
-
-output_path = f'qr_as_svg/{name}2.svg'
-input_path = f'qr_folder/{name}.jpeg'
-
-link = get_link(input_path)
-create_qr_svg(link, output_path, border=4)
-"""
