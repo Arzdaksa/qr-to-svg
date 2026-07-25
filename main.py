@@ -6,6 +6,8 @@ import tkinter as tk
 from tkinter import ttk
 import os
 
+from torch.autograd import variable
+
 
 def get_link(path):
     reader = QReader()
@@ -40,9 +42,13 @@ class App:
     qr_path_entry = None
     generate_btn = None
     err_label = None
+    qr_path_label = None
 
     check_box = None
     check_box_val = None
+    radio_val = None
+    pic_radio = None
+    link_radio = None
 
     def __init__(self):
         self.root = tk.Tk()
@@ -53,6 +59,7 @@ class App:
         style = ttk.Style()
         style.theme_use('clam')
 
+        self.radio_val = tk.IntVar(value=1)
 
         self.build_app()
         self.root.mainloop()
@@ -65,8 +72,15 @@ class App:
         self.make_room()
         self.make_room()
 
-        qr_path_label = tk.Label(self.root, text="Photo name: ", font=('Arial', 12))
-        qr_path_label.pack()
+
+        self.pic_radio = tk.Radiobutton(self.root, text="PIC", variable=self.radio_val, value=1, command=self.show_selection)
+        self.pic_radio.pack()
+
+        self.link_radio = tk.Radiobutton(self.root, text="LINK", variable=self.radio_val, value=0, command=self.show_selection)
+        self.link_radio.pack()
+
+        self.qr_path_label = tk.Label(self.root, text="Photo name: ", font=('Arial', 12))
+        self.qr_path_label.pack()
 
         self.qr_path_entry = tk.Entry(self.root)
         self.qr_path_entry.pack()
@@ -91,24 +105,36 @@ class App:
         self.err_label = tk.Label(self.root, text="", font=('Arial', 16))
         self.err_label.pack()
 
+    def show_selection(self):
+        if self.radio_val.get() == 0:
+            self.qr_path_label.config(text="Enter link: ")
+        elif self.radio_val.get() == 1:
+            self.qr_path_label.config(text="Photo name: ")
+
 
     def generate(self):
         self.err_label.config(text="")
         output_path = self.svg_path_entry.get()
         input_path = self.qr_path_entry.get()
 
+        choice = self.radio_val.get()
+
         if not input_path or not output_path:
             self.err_label.config(text="Please enter values")
             return
 
         output_path = f'qr_as_svg/{output_path}.svg'
-        input_path = f'qr_folder/{input_path}.jpeg'
+        input_path = f'qr_folder/{input_path}.jpg'
 
-        if not os.path.exists(input_path):
+        if not os.path.exists(input_path) and choice == 1:
             self.err_label.config(text="Photo does not exist")
             return
 
-        link = get_link(input_path)
+        if choice == 1:
+            link = get_link(input_path)
+        else:
+            link = input_path #input can be link if chosen
+
         create_qr_svg(link, output_path, border=4)
         self.err_label.config(text="SVG generated!")
 
